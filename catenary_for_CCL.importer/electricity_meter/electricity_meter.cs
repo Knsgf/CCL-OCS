@@ -64,8 +64,9 @@ public class electricity_meter: SimComponent
     private static readonly Dictionary<SimulatedCarDebtTracker,             float> _initial_electric_charge = [];
 
 	const string ownership_controller_type_name = "LocoOwnership.OwnershipHandler.LocoOwnershipController, LocoOwnership";
+    const string contracts_entry_type_name      = "Contracts.Mod.Main, Contracts";
     private static Type? _ownership_controller_type         = null;
-    private static bool  _ownership_controller_type_queried = false;
+    private static bool  _ownership_controller_type_queried = false, _contracts_queried = false, _contracts_present = false;
         
     private readonly TrainCar?     _unit;
     private readonly Port          _electric_charge_consumed;
@@ -136,9 +137,19 @@ public class electricity_meter: SimComponent
         return _ownership_controller_type != null && vehicle.gameObject.GetComponent(_ownership_controller_type) != null;
     }
 
+    private static bool is_player_spawned(TrainCar vehicle)
+    {
+        if (!_contracts_queried)
+        {
+            _contracts_queried = true;
+            _contracts_present = Type.GetType(contracts_entry_type_name, throwOnError: false) != null;
+        }
+        return !_contracts_present && vehicle.playerSpawnedCar;
+    }    
+    
     internal static void assign_new_tracker(TrainCar vehicle, SimulatedCarDebtTracker? standard_tracker)
     {
-        if (vehicle.playerSpawnedCar)
+        if (is_player_spawned(vehicle))
             return;
 
         bool tracker_assigned;
