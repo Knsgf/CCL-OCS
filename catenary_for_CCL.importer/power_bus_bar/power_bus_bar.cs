@@ -160,9 +160,14 @@ internal class power_bus_bar: SimComponent
             {
                 if (_pantograph_raised[pantograph_index])
                 {
-                    voltage = _voltage_override_enabled 
-                            ? _nominal_voltage 
-                            : Mathf.Max(voltage, _pantograph_voltages[pantograph_index].Value);
+                    float pantograph_voltage = _pantograph_voltages[pantograph_index].Value;
+                    if (voltage > 0.0f && Mathf.Abs(pantograph_voltage - voltage) > 100.0f)
+                    {
+                        voltage = 0.0f;
+                        break;
+                    }
+                    voltage = Mathf.Max(voltage, (_voltage_override_enabled && pantograph_voltage >= 100.0f) 
+                                                    ? _nominal_voltage : pantograph_voltage);
                 }
             }
             _supply_voltage.Value            = voltage;
