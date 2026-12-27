@@ -18,4 +18,4 @@ Note that there is no hard requirement to install [1500 V DC Catenary](https://g
 4. Refer to the [wiki](https://github.com/Knsgf/CCL-OCS/wiki/Summary) for detailed description of addon components,
 5. When exporting a vehicle, make sure to add **CatenaryForCCL** to **Additional Dependencies** list.
 
-An example Unity project containing a minimally functional railcar with 2 pantgraphs can be downloaded [here](https://github.com/Knsgf/CCL-OCS/releases/download/v1.2.2/example-railcar.zip). The relevant components are found in "pantograph", "pantograph2", "busBar" and "electricityMeter" inside the \[sim\] section and \[Pantograph\]/\[Pantograph2\] which contain animation.
+An example Unity project containing a minimally functional railcar with a pantgraph and a sidepan can be downloaded [here](https://github.com/Knsgf/CCL-OCS/releases/download/v1.2.2/example-railcar.zip). The relevant components are found in "pantograph", "pantograph2", "busBar" and "electricityMeter" inside the \[sim\] section and \[Pantograph\]/\[Pantograph2\] which contain animation.
