@@ -161,7 +161,7 @@ internal class power_bus_bar: SimComponent
                 if (_pantograph_raised[pantograph_index])
                 {
                     float pantograph_voltage = _pantograph_voltages[pantograph_index].Value;
-                    if (voltage > 0.0f && Mathf.Abs(pantograph_voltage - voltage) > 100.0f)
+                    if (voltage > 100.0f && pantograph_voltage > 100.0f && Mathf.Abs(pantograph_voltage - voltage) > 100.0f)
                     {
                         voltage = 0.0f;
                         break;
