@@ -59,6 +59,8 @@ internal class pantograph_sim_controller: ASimInitializedController, electric_co
     private Port?            _wire_voltage,  _in_contact, _input_current;
     private Vector3   _last_tip_position = new(0.0f, float.MinValue, 0.0f);
     private float     _last_head_midpoint_height;
+    private float     _input_current_value, _head_height_value, _wire_height_value, _in_contact_value, _wire_voltage_value;
+    private bool      _head_position_changed = false;
 
     public override bool ExternalTick => true;
 
@@ -206,27 +208,32 @@ internal class pantograph_sim_controller: ASimInitializedController, electric_co
 
     public override void Tick(float deltaTime)
     {
-        if (get_wire_height_and_voltage == null)
-            return; 
+        _input_current_value = (_in_contact!.Value >= 0.5f) ? _input_current!.Value : 0.0f;
+        if (float.IsNaN(_input_current_value) || float.IsInfinity(_input_current_value))
+            _input_current_value = 0.0f;
+        (_head_height_value, _head_position_changed) = get_head_midpoint_height();
 
-        float input_current = (_in_contact!.Value >= 0.5f) ? _input_current!.Value : 0.0f;
-        if (float.IsNaN(input_current) || float.IsInfinity(input_current))
-            input_current = 0.0f;
-        (float head_height, bool head_position_changed) = get_head_midpoint_height();
-        _head_height!.Value = head_height;
-        if (Mathf.Abs(input_current) > 0.1f || head_position_changed)
+        _head_height!.Value  = _head_height_value;
+        _wire_height!.Value  = _wire_height_value;
+        _in_contact!.Value   = _in_contact_value;
+        _wire_voltage!.Value = _wire_voltage_value;
+    }
+
+    private void FixedUpdate()
+    {
+        if (get_wire_height_and_voltage != null && (Mathf.Abs(_input_current_value) > 0.1f || _head_position_changed))
         {
-            (float? wire_height, _wire_voltage!.Value) = get_wire_height_and_voltage(_unit!.transform, _pantograph_base!, _contact_strip_first_end!, _contact_strip_second_end!, input_current);
+            (float? wire_height, _wire_voltage_value) = get_wire_height_and_voltage(_unit!.transform, _pantograph_base!, _contact_strip_first_end!, _contact_strip_second_end!, _input_current_value);
             if (wire_height == null)
             {
-                _wire_height!.Value = -1.0f;
-                _in_contact.Value   = 0.0f;
+                _wire_height_value = -1.0f;
+                _in_contact_value  = 0.0f;
             }
             else
             {
                 float real_wire_height = (float) wire_height;
-                _wire_height!.Value    = real_wire_height;
-                _in_contact.Value      = (Mathf.Abs(real_wire_height - head_height) <= _contact_tolerance) ? 1.0f : 0.0f;
+                _wire_height_value    = real_wire_height;
+                _in_contact_value     = (Mathf.Abs(real_wire_height - _head_height_value) <= _contact_tolerance) ? 1.0f : 0.0f;
             }
         }
     }
